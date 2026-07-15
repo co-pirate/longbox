@@ -1,11 +1,19 @@
 import { generateObject } from "ai";
+import { google } from "@ai-sdk/google";
 import { z } from "zod";
 import { ebaySoldUrl, enrich, activeSources } from "@/lib/pricing";
 import type { AppraisedComic } from "@/lib/types";
 
 export const maxDuration = 300;
 
-const MODEL = process.env.APPRAISER_MODEL || "anthropic/claude-sonnet-4.6";
+// Prefer Google Gemini when its key is set (free tier, no credit card).
+// Otherwise fall back to the Vercel AI Gateway (free credits, card required).
+function pickModel() {
+  if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    return google(process.env.APPRAISER_MODEL || "gemini-2.5-flash");
+  }
+  return process.env.APPRAISER_MODEL || "anthropic/claude-sonnet-4.6";
+}
 
 const comicSchema = z.object({
   title: z.string().describe("Series title, e.g. 'The Amazing Spider-Man'"),
@@ -71,7 +79,7 @@ export async function POST(request: Request) {
 
   try {
     const { object } = await generateObject({
-      model: MODEL,
+      model: pickModel(),
       schema: resultSchema,
       system: SYSTEM,
       messages: [
@@ -107,8 +115,8 @@ export async function POST(request: Request) {
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
-    const hint = /credential|unauthorized|401|OIDC|api key/i.test(message)
-      ? " — AI Gateway auth issue: enable AI Gateway for this project in the Vercel dashboard (AI tab), or set AI_GATEWAY_API_KEY in Environment Variables."
+    const hint = /credential|credit card|unauthorized|401|OIDC|api key/i.test(message)
+      ? " — Set GOOGLE_GENERATIVE_AI_API_KEY (free key from aistudio.google.com/apikey, no card needed) in Vercel Environment Variables."
       : "";
     return Response.json({ error: `Appraisal failed: ${message}${hint}` }, { status: 502 });
   }
