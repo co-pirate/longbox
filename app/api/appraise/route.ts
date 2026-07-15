@@ -10,7 +10,7 @@ export const maxDuration = 300;
 // Otherwise fall back to the Vercel AI Gateway (free credits, card required).
 function pickModel() {
   if (process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return google(process.env.APPRAISER_MODEL || "gemini-2.5-flash");
+    return google(process.env.APPRAISER_MODEL || "gemini-flash-latest");
   }
   return process.env.APPRAISER_MODEL || "anthropic/claude-sonnet-4.6";
 }
