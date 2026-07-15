@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Longbox 📦
 
-## Getting Started
+**Open-source comic book photo appraiser.** Snap a photo of a stack of comics and get an identification and market value for every book in the shot — like CLZ Comics, but you never type anything.
 
-First, run the development server:
+Two modes:
+
+| Mode | How it works | Accuracy |
+|---|---|---|
+| **Fronts · Estimate** | AI vision (Claude) reads the covers, identifies series/issue/variant, and estimates raw market value with confidence ratings | Ballpark — great for triaging a collection fast |
+| **Backs · Exact** | Client-side bulk barcode scanning (zxing-wasm) decodes every UPC in the photo, identifying the *exact* edition, then pulls live prices and links to real eBay sold listings | Exact identification; verify prices via the sold-listings links |
+
+## Features
+
+- Bulk: multiple comics per photo, up to 8 photos per run
+- Mobile-first — take photos straight from your phone camera
+- Key-issue detection ("first appearance of…") and condition notes from the photo
+- One-tap "eBay sold listings" verification link for every book
+- CSV export
+- Optional integrations that light up automatically when env keys are present (see below)
+- No database, no accounts — photos are processed and discarded
+
+## Getting started
 
 ```bash
+npm install
+cp .env.example .env.local   # add your Anthropic API key
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Required | What it enables |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | ✅ for Fronts mode | Claude vision cover identification + value estimates ([get one](https://console.anthropic.com)) |
+| `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET` | optional | Live eBay listing prices (Browse API) for both modes ([eBay developer program](https://developer.ebay.com)) |
+| `GOCOLLECT_API_KEY` | optional | GoCollect FMV data on Fronts results |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Backs mode works with **zero keys** — barcode decoding runs in your browser and title lookup uses UPCitemdb's free tier.
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
+One-click deploy to [Vercel](https://vercel.com): import the repo, add `ANTHROPIC_API_KEY` under Settings → Environment Variables, done.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Accuracy notes (read this)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Fronts-mode values are AI estimates for **raw (ungraded)** copies, tuned to be conservative. They are not a professional appraisal.
+- Truly authoritative sold-price data (GoCollect, CovrPrice, eBay Marketplace Insights) is licensed/restricted — that's why every result includes a direct eBay **sold listings** link so you can verify in one tap.
+- Barcodes identify the exact series/issue/printing, but many variant covers share a UPC.
 
-## Deploy on Vercel
+## Stack
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Next.js 16 (App Router) · Tailwind CSS 4 · Anthropic API (Claude vision + structured outputs) · zxing-wasm
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## License
+
+MIT
