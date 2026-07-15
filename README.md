@@ -29,9 +29,12 @@ npm run dev
 
 ## Environment variables
 
+Fronts mode calls Claude through the [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) — every Vercel account gets **free monthly AI credits**, and on Vercel deployments authentication is automatic (OIDC), so no AI key is needed. For local dev, run `vercel env pull .env.local` to get a token, or set `AI_GATEWAY_API_KEY`.
+
 | Variable | Required | What it enables |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | ✅ for Fronts mode | Claude vision cover identification + value estimates ([get one](https://console.anthropic.com)) |
+| `AI_GATEWAY_API_KEY` | only off-Vercel | AI Gateway auth for local/non-Vercel environments |
+| `APPRAISER_MODEL` | optional | Override the vision model (default `anthropic/claude-sonnet-4.6`) |
 | `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET` | optional | Live eBay listing prices (Browse API) for both modes ([eBay developer program](https://developer.ebay.com)) |
 | `GOCOLLECT_API_KEY` | optional | GoCollect FMV data on Fronts results |
 
